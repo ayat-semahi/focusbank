@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/study_plan_item.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
+import 'study_preferences_screen.dart';
 
 class StudyPlanScreen extends StatefulWidget {
   final Function(String, int) onStartFocus;
@@ -23,58 +24,7 @@ class _StudyPlanScreenState extends State<StudyPlanScreen> {
     'Sunday',
   ];
   String _selectedDay = 'Monday';
-  bool _isGenerating = false;
-
-
-  Future<void> _regenerateAIPlan() async {
-    setState(() => _isGenerating = true);
-
-    try {
-      await AppState.instance.generateAIStudyPlan();
-
-      if (!mounted) return;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          backgroundColor: AppTheme.surfaceCard,
-          content: Row(
-            children: const [
-              Icon(
-                Icons.auto_awesome,
-                color: AppTheme.primaryGold,
-                size: 20,
-              ),
-              SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  'AI Study Plan generated successfully!',
-                  style: TextStyle(color: AppTheme.textWhite),
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
-    } catch (e) {
-      debugPrint('Study plan generation failed: $e');
-
-      if (!mounted) return;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          backgroundColor: Colors.red,
-          content: Text(
-            'Failed to generate your study plan. Please try again.',
-            style: TextStyle(color: Colors.white),
-          ),
-        ),
-      );
-    } finally {
-      if (mounted) {
-        setState(() => _isGenerating = false);
-      }
-    }
-  }
+  
 
 
   @override
@@ -90,21 +40,30 @@ class _StudyPlanScreenState extends State<StudyPlanScreen> {
           appBar: AppBar(
             title: const Text('AI Weekly Plan'),
             actions: [
-              IconButton(
-                onPressed: _isGenerating ? null : _regenerateAIPlan,
-                icon: _isGenerating
-                    ? const SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: AppTheme.primaryGold,
-                  ),
-                )
-                    : const Icon(Icons.auto_awesome, color: AppTheme.primaryGold),
-                tooltip: 'Regenerate Plan with AI',
-              ),
-            ],
+  TextButton.icon(
+    onPressed: () {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => const StudyPreferencesScreen(
+            isRenewal: true,
+          ),
+        ),
+      );
+    },
+    icon: const Icon(
+      Icons.add,
+      color: AppTheme.primaryGold,
+    ),
+    label: const Text(
+      'New Plan',
+      style: TextStyle(
+        color: AppTheme.primaryGold,
+        fontWeight: FontWeight.bold,
+      ),
+    ),
+  ),
+],
           ),
           body: SafeArea(
             child: Column(
