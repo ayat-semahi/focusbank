@@ -9,47 +9,46 @@ class AuthService {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
 
   /// Creates the account, then saves the profile in the database.
+  Future<String?> signUp({
+    required String email,
+    required String password,
+    required String name,
+    required String dreamJob,
+    required double dreamIncome,
+  }) async {
+    final stopwatch = Stopwatch()..start();
 
-Future<String?> signUp({
-  required String email,
-  required String password,
-  required String name,
-  required String dreamJob,
-  required double dreamIncome,
-}) async {
-  final stopwatch = Stopwatch()..start();
+    try {
+      print('SIGNUP: Starting Firebase Authentication');
 
-  try {
-    print('SIGNUP: Starting Firebase Authentication');
+      final cred = await _auth.createUserWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
 
-    final cred = await _auth.createUserWithEmailAndPassword(
-      email: email,
-      password: password,
-    );
+      print(
+        'SIGNUP: Authentication completed in ${stopwatch.elapsed.inSeconds}s',
+      );
 
-    print(
-      'SIGNUP: Authentication completed in ${stopwatch.elapsed.inSeconds}s',
-    );
+      print('SIGNUP: Starting Firestore write');
 
-    print('SIGNUP: Starting Firestore write');
-
-    await _db.collection('users').doc(cred.user!.uid).set({
-      'name': name,
-      'email': email,
-      'dreamJob': dreamJob,
-      'dreamCareer': dreamJob,
-      'dreamIncome': dreamIncome,
-      'balance': 0,
-      'sessionCount': 0,
-      'totalMinutesFocused': 0,
-      'streakDays': 1,
-      'dailyFocusMinutes': {},
-      'subjectFocusStats': {},
-      'dailySubjectStats': {},
-      'lastActiveDate':
-          DateTime.now().toIso8601String().substring(0, 10),
-      'createdAt': FieldValue.serverTimestamp(),
-    });
+      await _db.collection('users').doc(cred.user!.uid).set({
+        'name': name,
+        'email': email,
+        'dreamJob': dreamJob,
+        'dreamCareer': dreamJob,
+        'dreamIncome': dreamIncome,
+        'balance': 0,
+        'totalEarned': 0,
+        'sessionCount': 0,
+        'totalMinutesFocused': 0,
+        'streakDays': 1,
+        'dailyFocusMinutes': {},
+        'subjectFocusStats': {},
+        'dailySubjectStats': {},
+        'lastActiveDate': DateTime.now().toIso8601String().substring(0, 10),
+        'createdAt': FieldValue.serverTimestamp(),
+      });
 
 
     print(

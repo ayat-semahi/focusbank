@@ -1,4 +1,4 @@
-import 'package:firebase_auth/firebase_auth.dart';
+﻿import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import '../models/study_preferences.dart';
 import '../services/study_preferences_service.dart';
@@ -7,10 +7,16 @@ import '../theme/app_colors.dart';
 import 'main_navigation.dart';
 
 class StudyPreferencesScreen extends StatefulWidget {
-  const StudyPreferencesScreen({super.key});
+  final bool isRenewal;
+
+  const StudyPreferencesScreen({
+    super.key,
+    this.isRenewal = false,
+  });
 
   @override
-  State<StudyPreferencesScreen> createState() => _StudyPreferencesScreenState();
+  State<StudyPreferencesScreen> createState() =>
+      _StudyPreferencesScreenState();
 }
 
 class _StudyPreferencesScreenState extends State<StudyPreferencesScreen> {
@@ -98,7 +104,9 @@ class _StudyPreferencesScreenState extends State<StudyPreferencesScreen> {
 
       // 3. Generate the personalized AI plan and save it.
       try {
-        await AppState.instance.generateAIStudyPlan();
+        await AppState.instance.generateAIStudyPlan(
+  archiveCurrentPlan: widget.isRenewal,
+);
       } catch (e) {
         debugPrint('AI plan generation failed: $e');
 
@@ -107,18 +115,23 @@ class _StudyPreferencesScreenState extends State<StudyPreferencesScreen> {
             'Your preferences were saved, but AI plan generation failed. Please try again.',
           );
         }
+        return;
       }
 
       // 4. Open the existing navigation screen.
       if (!mounted) return;
 
-      Navigator.pushAndRemoveUntil(
-        context,
-        MaterialPageRoute(
-          builder: (_) => const MainNavigationScreen(),
-        ),
-            (_) => false,
-      );
+      if (widget.isRenewal) {
+  Navigator.pop(context, true);
+} else {
+  Navigator.pushAndRemoveUntil(
+    context,
+    MaterialPageRoute(
+      builder: (_) => const MainNavigationScreen(),
+    ),
+    (route) => false,
+  );
+}
     } catch (e) {
       debugPrint('Study preferences save failed: $e');
 
